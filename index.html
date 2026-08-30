@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Herramientas para Organizar y Presentar Datos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F8F9;
+  --paper-line:#D3E3E6;
+  --ink:#132A2E;
+  --ink-soft:#4C6367;
+  --blue:#1D5FBF;
+  --blue-dark:#123E7D;
+  --amber:#E08A00;
+  --green:#0F8B5C;
+  --panel:#FFFFFF;
+  --cell-active:#FFF0D6;
+  --radius:10px;
+  --shadow:0 2px 10px rgba(18,62,125,0.08);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0/100% 28px,
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px) 0 0/28px 100%,
+    var(--paper);
+  color:var(--ink); font-family:'Inter',sans-serif; min-height:100vh;
+}
+.mono{font-family:'JetBrains Mono',monospace;}
+.app{max-width:1180px;margin:0 auto;padding:22px 20px 60px;}
+
+header.top{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--paper-line);border-radius:var(--radius);padding:14px 20px;box-shadow:var(--shadow);margin-bottom:18px;flex-wrap:wrap;gap:12px;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-mark{width:40px;height:40px;border-radius:8px;background:var(--blue);display:flex;align-items:center;justify-content:center;color:white;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;box-shadow:inset 0 -3px 0 rgba(0,0,0,0.18);}
+.brand-text .eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-dark);font-weight:600;}
+.brand-text h1{font-family:'Space Grotesk',sans-serif;font-size:18px;margin:2px 0 0;}
+.level-badge{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;background:#FDEFD9;color:var(--amber);border-radius:7px;padding:6px 12px;}
+
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+nav.tabs button{font-weight:600;font-size:13.5px;padding:9px 14px;border-radius:8px;border:1px solid var(--paper-line);background:var(--panel);color:var(--ink-soft);cursor:pointer;transition:all .15s ease;}
+nav.tabs button:hover{border-color:var(--blue);color:var(--blue-dark);}
+nav.tabs button.active{background:var(--blue);color:white;border-color:var(--blue);}
+
+.layout{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start;}
+@media (max-width:820px){.layout{grid-template-columns:1fr;}}
+.sidebar{background:var(--panel);border:1px solid var(--paper-line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;position:sticky;top:16px;}
+.sidebar h3{font-family:'Space Grotesk',sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin:4px 6px 10px;}
+.lesson-item{display:flex;gap:10px;align-items:flex-start;padding:9px 8px;border-radius:8px;cursor:pointer;font-size:13.5px;border-left:3px solid transparent;}
+.lesson-item:hover{background:#EEF4FB;}
+.lesson-item.active{background:#E3EDFA;border-left-color:var(--blue);font-weight:600;}
+.lesson-num{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--blue-dark);background:#E3EDFA;border-radius:5px;padding:2px 6px;flex-shrink:0;margin-top:1px;}
+.lesson-item.done .lesson-num{background:var(--blue);color:white;}
+
+main.content{background:var(--panel);border:1px solid var(--paper-line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 30px;min-height:520px;}
+section{display:none;}
+section.active{display:block;animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+.section-eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--amber);font-weight:700;margin-bottom:6px;}
+h2.lesson-title{font-family:'Space Grotesk',sans-serif;font-size:25px;margin:0 0 14px;}
+p{line-height:1.65;}
+.lead{font-size:15.5px;color:var(--ink-soft);margin-bottom:20px;}
+
+.callout{border-left:4px solid var(--blue);background:#EEF4FB;border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;font-size:14px;}
+.callout.tip::before{content:"💡 Tip — ";font-weight:700;color:var(--blue-dark);}
+.callout.warn{border-left-color:var(--amber);background:#FCF2E2;}
+.callout.warn::before{content:"⚠ Ojo — ";font-weight:700;color:var(--amber);}
+
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--blue);color:white;border:none;font-weight:600;font-size:13.5px;padding:10px 16px;border-radius:8px;cursor:pointer;transition:background .15s ease;}
+.btn:hover{background:var(--blue-dark);}
+.btn.secondary{background:transparent;color:var(--blue-dark);border:1px solid var(--blue);}
+.btn.secondary:hover{background:#EEF4FB;}
+.lesson-nav{display:flex;justify-content:space-between;margin-top:26px;padding-top:16px;border-top:1px solid var(--paper-line);}
+
+/* compare cards */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0;}
+@media (max-width:700px){.compare-grid{grid-template-columns:1fr;}}
+.compare-card{border:1px solid var(--paper-line);border-radius:10px;padding:16px;background:#FBFDFE;}
+.compare-card h4{font-family:'Space Grotesk',sans-serif;margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px;}
+.compare-card ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;color:var(--ink-soft);}
+.icon-badge{width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;}
+.icon-badge.sheet{background:#E3EDFA;color:var(--blue-dark);}
+.icon-badge.db{background:#E2F5EC;color:var(--green);}
+
+/* labeled table diagram */
+.diagram-wrap{border:1px solid var(--paper-line);border-radius:10px;padding:20px;background:#FBFDFE;margin:16px 0;}
+.diagram-table{border-collapse:collapse;margin:0 auto;font-family:'JetBrains Mono',monospace;font-size:13px;}
+.diagram-table th,.diagram-table td{border:1px solid var(--paper-line);padding:9px 16px;text-align:center;cursor:pointer;transition:background .15s;}
+.diagram-table th{background:#EEF4FB;font-family:'Inter',sans-serif;font-weight:600;font-size:12.5px;}
+.diagram-table td.rowhead{background:#EEF4FB;font-family:'Inter',sans-serif;font-weight:600;}
+.diagram-table td:hover, .diagram-table th:hover{background:var(--cell-active);}
+#diagram-label{
+  text-align:center;font-size:14px;margin-top:14px;padding:10px;border-radius:8px;background:#EEF4FB;
+  color:var(--blue-dark);font-weight:600;min-height:20px;
+}
+
+/* data-entry table (no formulas) */
+.entry-table{border-collapse:collapse;width:100%;margin:14px 0;}
+.entry-table th{background:#EEF4FB;padding:8px 10px;font-size:12.5px;text-align:left;}
+.entry-table td{border:1px solid var(--paper-line);padding:0;}
+.entry-table td input{width:100%;border:none;padding:8px 10px;font-family:'Inter',sans-serif;font-size:13.5px;background:transparent;}
+.entry-table td input:focus{outline:2px solid var(--blue);outline-offset:-2px;background:#fff;}
+.entry-check{margin-top:12px;font-size:13.5px;font-weight:600;padding:10px 14px;border-radius:8px;display:none;}
+.entry-check.ok{display:block;background:#E2F5EC;color:var(--green);}
+.entry-check.bad{display:block;background:#FCF2E2;color:var(--amber);}
+
+/* chart matching game */
+.match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;}
+@media (max-width:700px){.match-wrap{grid-template-columns:1fr;}}
+.match-scenario{border:1px solid var(--paper-line);border-radius:10px;padding:14px 16px;background:#FBFDFE;}
+.match-scenario p{font-size:13.5px;margin:0 0 10px;color:var(--ink);}
+.match-options{display:flex;gap:8px;flex-wrap:wrap;}
+.match-options button{padding:7px 12px;border-radius:7px;border:1px solid var(--paper-line);background:white;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink-soft);}
+.match-options button:hover{border-color:var(--blue);}
+.match-options button.correct{background:#E2F5EC;border-color:var(--green);color:var(--green);}
+.match-options button.wrong{background:#FCEBEA;border-color:#D6493C;color:#D6493C;}
+
+.exercise-card{background:#EEF4FB;border:1px solid #D6E4F5;border-radius:9px;padding:14px 16px;margin:16px 0;font-size:14px;}
+.exercise-card .ex-label{font-weight:700;color:var(--blue-dark);font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center;}
+@media (max-width:820px){.hero{grid-template-columns:1fr;}}
+.hero h2{font-family:'Space Grotesk',sans-serif;font-size:28px;line-height:1.18;margin:0 0 12px;}
+.hero .sub{color:var(--ink-soft);font-size:15px;margin-bottom:20px;}
+.step-list{list-style:none;padding:0;margin:22px 0 0;counter-reset:step;}
+.step-list li{counter-increment:step;display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--paper-line);font-size:14px;}
+.step-list li::before{content:counter(step);font-family:'JetBrains Mono',monospace;font-weight:700;background:var(--blue);color:white;border-radius:50%;width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.hero-visual{border:1px solid var(--paper-line);border-radius:10px;padding:18px;background:#FBFDFE;box-shadow:var(--shadow);}
+
+.quiz-q{margin-bottom:22px;}
+.quiz-q p.qtext{font-weight:600;font-size:15px;margin-bottom:10px;}
+.quiz-options{display:flex;flex-direction:column;gap:8px;}
+.quiz-options label{display:flex;align-items:center;gap:9px;border:1px solid var(--paper-line);border-radius:8px;padding:9px 12px;cursor:pointer;font-size:14px;}
+.quiz-options label:hover{border-color:var(--blue);}
+.quiz-options input{accent-color:var(--blue);}
+.quiz-score{font-family:'Space Grotesk',sans-serif;font-size:20px;background:#EEF4FB;border-radius:9px;padding:16px 20px;margin-top:10px;display:none;}
+.quiz-score.show{display:block;}
+footer.note{text-align:center;color:var(--ink-soft);font-size:12.5px;margin-top:24px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">🗂️</div>
+      <div class="brand-text">
+        <div class="eyebrow">2° Año — Informática</div>
+        <h1>Herramientas para organizar y presentar datos</h1>
+      </div>
+    </div>
+    <div class="level-badge">NIVEL INICIAL</div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Recorrido</h3>
+      <div id="lesson-list"></div>
+    </aside>
+
+    <main class="content">
+
+      <section id="sec-inicio" class="active">
+        <div class="hero">
+          <div>
+            <div class="section-eyebrow">Bienvenida</div>
+            <h2>Todos los días trabajamos con datos. Acá vamos a aprender a organizarlos y mostrarlos.</h2>
+            <p class="sub">Antes de aprender fórmulas, hay que entender las herramientas: qué es una hoja de cálculo, qué es una base de datos, cómo se arma una tabla, y cómo se elige un gráfico para mostrar información de forma clara.</p>
+            <ul class="step-list">
+              <li>Recorré las lecciones en orden, desde la barra de la izquierda.</li>
+              <li>Probá los ejercicios interactivos de cada una.</li>
+              <li>Cerrá con el <strong>Quiz</strong> para repasar.</li>
+            </ul>
+            <div style="margin-top:22px;">
+              <button class="btn" onclick="goToLesson(1)">Empezar la lección 1 →</button>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <svg viewBox="0 0 260 180" width="100%" height="auto">
+              <rect x="10" y="10" width="240" height="160" rx="8" fill="#F4F8F9" stroke="#D3E3E6"/>
+              <rect x="24" y="24" width="212" height="24" rx="4" fill="#1D5FBF"/>
+              <text x="130" y="40" font-size="11" fill="white" text-anchor="middle" font-family="Inter" font-weight="600">Materia | Nota | Estado</text>
+              <rect x="24" y="52" width="212" height="20" fill="#fff"/>
+              <text x="130" y="66" font-size="10" fill="#132A2E" text-anchor="middle" font-family="JetBrains Mono">Lengua | 8 | Aprobado</text>
+              <rect x="24" y="72" width="212" height="20" fill="#EEF4FB"/>
+              <text x="130" y="86" font-size="10" fill="#132A2E" text-anchor="middle" font-family="JetBrains Mono">Matemática | 5 | Desaprob.</text>
+              <rect x="24" y="92" width="212" height="20" fill="#fff"/>
+              <text x="130" y="106" font-size="10" fill="#132A2E" text-anchor="middle" font-family="JetBrains Mono">Historia | 9 | Aprobado</text>
+              <rect x="30" y="122" width="26" height="40" fill="#1D5FBF" rx="3"/>
+              <rect x="65" y="140" width="26" height="22" fill="#E08A00" rx="3"/>
+              <rect x="100" y="110" width="26" height="52" fill="#0F8B5C" rx="3"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-l1">
+        <div class="section-eyebrow">Lección 1</div>
+        <h2 class="lesson-title">¿Qué es una hoja de cálculo?</h2>
+        <p class="lead">Una <strong>hoja de cálculo</strong> es un programa que organiza información en una grilla de filas y columnas, como Excel, Google Sheets o Numbers. Sirve para anotar datos, hacer cuentas y armar gráficos.</p>
+        <p>Se usa, por ejemplo, para:</p>
+        <ul>
+          <li>Anotar las notas de todas las materias del año.</li>
+          <li>Llevar el registro de gastos de un viaje.</li>
+          <li>Armar una lista de inventario de un kiosco.</li>
+        </ul>
+        <div class="callout tip">Pensala como una hoja de cuaderno cuadriculado gigante, pero que además puede hacer cuentas sola y dibujar gráficos con esos datos.</div>
+        <div class="lesson-nav">
+          <span></span>
+          <button class="btn" onclick="goToLesson(2)">Siguiente: Base de datos →</button>
+        </div>
+      </section>
+
+      <section id="sec-l2">
+        <div class="section-eyebrow">Lección 2</div>
+        <h2 class="lesson-title">¿Qué es una base de datos?</h2>
+        <p class="lead">Una <strong>base de datos</strong> también organiza información, pero está pensada para manejar muchísimos datos relacionados entre sí, de forma más ordenada y sin repetir información.</p>
+        <p>Por ejemplo, un colegio podría tener una base de datos con: los alumnos, las materias, y las notas — todo relacionado, para poder buscar rápido "todas las notas de Juan" o "todos los alumnos con más de 8 en Matemática".</p>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h4><span class="icon-badge sheet">📊</span> Hoja de cálculo</h4>
+            <ul>
+              <li>Ideal para pocos datos y cuentas rápidas</li>
+              <li>Fácil de armar y de entender de un vistazo</li>
+              <li>Ejemplos: Excel, Google Sheets</li>
+            </ul>
+          </div>
+          <div class="compare-card">
+            <h4><span class="icon-badge db">🗄️</span> Base de datos</h4>
+            <ul>
+              <li>Ideal para muchísimos datos relacionados</li>
+              <li>Evita repetir información innecesariamente</li>
+              <li>Ejemplos: Access, MySQL, Google Forms + respuestas</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout warn">No son opuestas: muchas veces una base de datos exporta su información a una hoja de cálculo para analizarla o graficarla.</div>
+        <div class="lesson-nav">
+          <button class="btn secondary" onclick="goToLesson(1)">← Anterior</button>
+          <button class="btn" onclick="goToLesson(3)">Siguiente: Partes de una tabla →</button>
+        </div>
+      </section>
+
+      <section id="sec-l3">
+        <div class="section-eyebrow">Lección 3</div>
+        <h2 class="lesson-title">Cómo se organiza la información en una tabla</h2>
+        <p class="lead">Toda tabla, sea en una hoja de cálculo o en una base de datos, se arma con las mismas piezas básicas. Hacé clic en la tabla para ver qué es cada parte.</p>
+        <div class="diagram-wrap">
+          <table class="diagram-table" id="diagram-table">
+            <tr>
+              <th onclick="showLabel('encabezado')"></th>
+              <th onclick="showLabel('encabezado')">Nombre</th>
+              <th onclick="showLabel('encabezado')">Materia</th>
+              <th onclick="showLabel('encabezado')">Nota</th>
+            </tr>
+            <tr>
+              <td class="rowhead" onclick="showLabel('fila')">1</td>
+              <td onclick="showLabel('celda')">Ana</td>
+              <td onclick="showLabel('celda')">Lengua</td>
+              <td onclick="showLabel('celda')">8</td>
+            </tr>
+            <tr>
+              <td class="rowhead" onclick="showLabel('fila')">2</td>
+              <td onclick="showLabel('celda')">Luis</td>
+              <td onclick="showLabel('celda')">Matemática</td>
+              <td onclick="showLabel('celda')">6</td>
+            </tr>
+          </table>
+          <div id="diagram-label">👆 Hacé clic en cualquier parte de la tabla para identificarla</div>
+        </div>
+        <table class="entry-table" style="border:1px solid var(--paper-line);border-radius:8px;overflow:hidden;">
+          <tr><th>Término</th><th style="text-align:left;">Qué es</th></tr>
+          <tr><td style="padding:8px 10px;font-weight:600;">Columna</td><td style="padding:8px 10px;">Agrupa el mismo tipo de dato (todos los nombres, todas las notas)</td></tr>
+          <tr><td style="padding:8px 10px;font-weight:600;">Fila</td><td style="padding:8px 10px;">Agrupa todos los datos de un mismo caso (todo lo de "Ana")</td></tr>
+          <tr><td style="padding:8px 10px;font-weight:600;">Celda</td><td style="padding:8px 10px;">El cruce entre una fila y una columna: un dato puntual</td></tr>
+          <tr><td style="padding:8px 10px;font-weight:600;">Encabezado</td><td style="padding:8px 10px;">La primera fila: dice qué tipo de dato tiene cada columna</td></tr>
+          <tr><td style="padding:8px 10px;font-weight:600;">Registro</td><td style="padding:8px 10px;">Otro nombre para "fila" cuando hablamos de bases de datos</td></tr>
+        </table>
+        <div class="callout tip">Una regla de oro: cada columna debe tener un solo tipo de dato (todas notas, todos nombres). Mezclar tipos de datos en una misma columna genera errores después.</div>
+        <div class="lesson-nav">
+          <button class="btn secondary" onclick="goToLesson(2)">← Anterior</button>
+          <button class="btn" onclick="goToLesson(4)">Siguiente: Armá tu tabla →</button>
+        </div>
+      </section>
+
+      <section id="sec-l4">
+        <div class="section-eyebrow">Lección 4</div>
+        <h2 class="lesson-title">Practicá: armá tu propia tabla</h2>
+        <p class="lead">Completá esta tabla con la información de 4 compañeros o compañeras inventados: nombre, materia favorita y una nota. Fijate que cada columna tenga siempre el mismo tipo de dato.</p>
+        <table class="entry-table" id="entry-table">
+          <tr><th>Nombre</th><th>Materia favorita</th><th>Nota</th></tr>
+        </table>
+        <div class="check-row" style="display:flex;gap:10px;">
+          <button class="btn secondary" onclick="checkEntryTable()">Revisar mi tabla</button>
+        </div>
+        <div class="entry-check" id="entry-check"></div>
+        <div class="lesson-nav">
+          <button class="btn secondary" onclick="goToLesson(3)">← Anterior</button>
+          <button class="btn" onclick="goToLesson(5)">Siguiente: Presentaciones →</button>
+        </div>
+      </section>
+
+      <section id="sec-l5">
+        <div class="section-eyebrow">Lección 5</div>
+        <h2 class="lesson-title">Herramientas de presentación</h2>
+        <p class="lead">Una vez que los datos están organizados, hay que mostrarlos de forma clara. Para eso existen distintas herramientas según lo que quieras comunicar.</p>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h4>🖥️ Presentaciones</h4>
+            <ul>
+              <li>Programas como PowerPoint o Google Slides</li>
+              <li>Organizan ideas en diapositivas, una por tema</li>
+              <li>Sirven para exponer un trabajo frente a otros</li>
+            </ul>
+          </div>
+          <div class="compare-card">
+            <h4>📈 Visualización de datos</h4>
+            <ul>
+              <li>Convertir números en imágenes fáciles de leer</li>
+              <li>Incluye gráficos, mapas, infografías</li>
+              <li>Ayuda a detectar patrones que en una tabla no se ven</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout tip">Una buena regla: si tenés que explicar un dato en más de una frase, probablemente un gráfico lo muestre mejor.</div>
+        <div class="lesson-nav">
+          <button class="btn secondary" onclick="goToLesson(4)">← Anterior</button>
+          <button class="btn" onclick="goToLesson(6)">Siguiente: Elegir el gráfico correcto →</button>
+        </div>
+      </section>
+
+      <section id="sec-l6">
+        <div class="section-eyebrow">Lección 6</div>
+        <h2 class="lesson-title">Gráficos en hojas de cálculo: elegí el correcto</h2>
+        <p class="lead">Las hojas de cálculo permiten convertir una tabla en gráfico con pocos clics. Pero hay que elegir el tipo correcto según lo que se quiere mostrar.</p>
+        <table class="entry-table" style="border:1px solid var(--paper-line);border-radius:8px;overflow:hidden;">
+          <tr><th>Tipo de gráfico</th><th style="text-align:left;">Cuándo usarlo</th></tr>
+          <tr><td style="padding:8px 10px;font-weight:600;">📊 Barras</td><td style="padding:8px 10px;">Para comparar categorías distintas entre sí (notas de varias materias)</td></tr>
+          <tr><td style="padding:8px 10px;font-weight:600;">📈 Líneas</td><td style="padding:8px 10px;">Para mostrar cómo cambia algo a lo largo del tiempo (temperatura por mes)</td></tr>
+          <tr><td style="padding:8px 10px;font-weight:600;">🥧 Torta</td><td style="padding:8px 10px;">Para mostrar cómo se reparten las partes de un total (gastos del mes)</td></tr>
+        </table>
+        <p class="lead" style="margin-top:20px;">Poné a prueba lo que acabás de leer: elegí el gráfico correcto para cada situación.</p>
+        <div class="match-wrap" id="match-wrap"></div>
+        <div class="lesson-nav">
+          <button class="btn secondary" onclick="goToLesson(5)">← Anterior</button>
+          <button class="btn" onclick="goToTab('quiz')">Ir al Quiz →</button>
+        </div>
+      </section>
+
+      <section id="sec-quiz">
+        <div class="section-eyebrow">Cierre</div>
+        <h2 class="lesson-title">Quiz final</h2>
+        <p class="lead">5 preguntas para repasar herramientas, tablas y gráficos.</p>
+        <div id="quiz-container"></div>
+        <button class="btn" onclick="checkQuiz()">Corregir</button>
+        <div class="quiz-score" id="quiz-score"></div>
+      </section>
+
+    </main>
+  </div>
+  <footer class="note">Herramientas para organizar y presentar datos · Informática · 2° año</footer>
+</div>
+
+<script>
+/* ---------------- Navigation ---------------- */
+const tabsDef = [
+  {id:'inicio', label:'Inicio'},
+  {id:'l1', label:'Lección 1', lesson:1},
+  {id:'l2', label:'Lección 2', lesson:2},
+  {id:'l3', label:'Lección 3', lesson:3},
+  {id:'l4', label:'Lección 4', lesson:4},
+  {id:'l5', label:'Lección 5', lesson:5},
+  {id:'l6', label:'Lección 6', lesson:6},
+  {id:'quiz', label:'Quiz'},
+];
+const lessonList = [
+  {n:1, id:'l1', title:'¿Qué es una hoja de cálculo?'},
+  {n:2, id:'l2', title:'¿Qué es una base de datos?'},
+  {n:3, id:'l3', title:'Partes de una tabla'},
+  {n:4, id:'l4', title:'Armá tu tabla'},
+  {n:5, id:'l5', title:'Herramientas de presentación'},
+  {n:6, id:'l6', title:'Elegir el gráfico correcto'},
+];
+const tabsEl = document.getElementById('tabs');
+const lessonListEl = document.getElementById('lesson-list');
+tabsDef.forEach(t=>{
+  const b=document.createElement('button');
+  b.textContent=t.label; b.dataset.id=t.id; b.onclick=()=>goToTab(t.id);
+  tabsEl.appendChild(b);
+});
+lessonList.forEach(l=>{
+  const d=document.createElement('div');
+  d.className='lesson-item'; d.dataset.id=l.id; d.onclick=()=>goToTab(l.id);
+  d.innerHTML=`<span class="lesson-num">${l.n}</span><span>${l.title}</span>`;
+  lessonListEl.appendChild(d);
+});
+function goToTab(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.id===id));
+  document.querySelectorAll('.lesson-item').forEach(li=>li.classList.toggle('active', li.dataset.id===id));
+  const def = tabsDef.find(t=>t.id===id);
+  if(def && def.lesson) document.querySelector(`.lesson-item[data-id="${id}"]`)?.classList.add('done');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goToLesson(n){ goToTab('l'+n); }
+goToTab('inicio');
+
+/* ---------------- Lesson 3: clickable diagram ---------------- */
+const labels = {
+  encabezado: '📌 Encabezado: la primera fila, indica qué tipo de dato tiene cada columna.',
+  fila: '➡️ Fila: agrupa todos los datos de un mismo caso (por ejemplo, todo lo de un alumno).',
+  celda: '🔲 Celda: el cruce entre una fila y una columna. Un solo dato.',
+};
+function showLabel(key){
+  document.getElementById('diagram-label').textContent = labels[key];
+}
+
+/* ---------------- Lesson 4: entry table with validation ---------------- */
+function buildEntryTable(){
+  const table = document.getElementById('entry-table');
+  for(let r=0;r<4;r++){
+    const tr = document.createElement('tr');
+    for(let c=0;c<3;c++){
+      const td = document.createElement('td');
+      const input = document.createElement('input');
+      input.type = c===2 ? 'number' : 'text';
+      input.placeholder = c===0 ? 'Nombre' : c===1 ? 'Materia' : 'Nota';
+      input.dataset.row = r; input.dataset.col = c;
+      td.appendChild(input);
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+}
+buildEntryTable();
+function checkEntryTable(){
+  const inputs = document.querySelectorAll('#entry-table input');
+  let filled = 0, numericOk = true;
+  inputs.forEach(inp=>{
+    if(inp.value.trim()!=='') filled++;
+    if(inp.dataset.col==='2' && inp.value.trim()!=='' && isNaN(parseFloat(inp.value))) numericOk = false;
+  });
+  const msgEl = document.getElementById('entry-check');
+  msgEl.className = 'entry-check';
+  if(filled < 12){
+    msgEl.classList.add('bad');
+    msgEl.textContent = `Te faltan datos: completaste ${filled} de 12 celdas. Cada fila necesita nombre, materia y nota.`;
+  } else if(!numericOk){
+    msgEl.classList.add('bad');
+    msgEl.textContent = 'La columna "Nota" debería tener solo números, para que la columna tenga un único tipo de dato.';
+  } else {
+    msgEl.classList.add('ok');
+    msgEl.textContent = '¡Perfecto! Armaste una tabla bien organizada: cada columna tiene un solo tipo de dato y cada fila representa un caso completo.';
+  }
+}
+
+/* ---------------- Lesson 6: chart matching game ---------------- */
+const matchData = [
+  {scenario:'Comparar las notas de 5 materias distintas', options:['Barras','Líneas','Torta'], correct:'Barras'},
+  {scenario:'Mostrar cómo varió la temperatura durante los 12 meses del año', options:['Barras','Líneas','Torta'], correct:'Líneas'},
+  {scenario:'Mostrar cómo se reparten las horas del día entre dormir, estudiar y otras actividades', options:['Barras','Líneas','Torta'], correct:'Torta'},
+  {scenario:'Comparar la cantidad de alumnos en 4 cursos distintos', options:['Barras','Líneas','Torta'], correct:'Barras'},
+];
+function buildMatchGame(){
+  const wrap = document.getElementById('match-wrap');
+  matchData.forEach((m,i)=>{
+    const div = document.createElement('div');
+    div.className = 'match-scenario';
+    div.innerHTML = `<p>${i+1}. ${m.scenario}</p><div class="match-options"></div>`;
+    const optsDiv = div.querySelector('.match-options');
+    m.options.forEach(opt=>{
+      const b = document.createElement('button');
+      b.textContent = opt;
+      b.onclick = ()=>{
+        const buttons = optsDiv.querySelectorAll('button');
+        buttons.forEach(bt=>{ bt.classList.remove('correct','wrong'); });
+        if(opt === m.correct){ b.classList.add('correct'); }
+        else{
+          b.classList.add('wrong');
+          const correctBtn = Array.from(buttons).find(bt=>bt.textContent===m.correct);
+          if(correctBtn) correctBtn.classList.add('correct');
+        }
+      };
+      optsDiv.appendChild(b);
+    });
+    wrap.appendChild(div);
+  });
+}
+buildMatchGame();
+
+/* ---------------- Quiz ---------------- */
+const quizData = [
+  {q:'¿Qué herramienta es mejor para manejar muchísimos datos relacionados sin repetir información?', options:['Hoja de cálculo','Base de datos','Presentación','Ninguna de las anteriores'], correct:1},
+  {q:'En una tabla, ¿cómo se llama el cruce entre una fila y una columna?', options:['Registro','Encabezado','Celda','Rango'], correct:2},
+  {q:'¿Cuál es la primera fila de una tabla, la que indica qué dato tiene cada columna?', options:['Encabezado','Pie de tabla','Celda','Fila cero'], correct:0},
+  {q:'Querés mostrar cómo se reparten los gastos de un mes entre 4 categorías. ¿Qué gráfico usarías?', options:['Líneas','Barras','Torta','Ninguno'], correct:2},
+  {q:'¿Qué regla es importante respetar en cada columna de una tabla?', options:['Que tenga colores distintos','Que tenga un único tipo de dato','Que esté vacía','Que tenga fórmulas'], correct:1},
+];
+const quizContainer = document.getElementById('quiz-container');
+quizData.forEach((q,i)=>{
+  const div=document.createElement('div'); div.className='quiz-q';
+  div.innerHTML = `<p class="qtext">${i+1}. ${q.q}</p>
+    <div class="quiz-options">${q.options.map((o,oi)=>`<label><input type="radio" name="q${i}" value="${oi}"> ${o}</label>`).join('')}</div>`;
+  quizContainer.appendChild(div);
+});
+function checkQuiz(){
+  let score=0;
+  quizData.forEach((q,i)=>{
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const optLabels = document.querySelectorAll(`.quiz-q:nth-child(${i+1}) .quiz-options label`);
+    optLabels.forEach((l,li)=>{
+      l.style.borderColor=''; l.style.background='';
+      if(li===q.correct){ l.style.borderColor='#1D5FBF'; l.style.background='#E3EDFA'; }
+    });
+    if(sel && parseInt(sel.value)===q.correct) score++;
+    else if(sel){ sel.closest('label').style.borderColor='#E08A00'; sel.closest('label').style.background='#FCF2E2'; }
+  });
+  const scoreEl = document.getElementById('quiz-score');
+  scoreEl.classList.add('show');
+  let msg = `Puntaje: ${score} / ${quizData.length}`;
+  if(score===quizData.length) msg += ' — ¡Excelente! Ya entendés las herramientas básicas. 🎉';
+  else if(score>=3) msg += ' — Bien, repasá lo que fallaste.';
+  else msg += ' — Repasá las lecciones y volvé a intentar.';
+  scoreEl.textContent = msg;
+}
+</script>
+</body>
+</html>
